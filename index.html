@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Life System</title>
+<style>
+  :root {
+    --bg: #f4efe6;
+    --bg-soft: #efe7d8;
+    --panel: #fbf8f1;
+    --ink: #23201b;
+    --ink-soft: #5c554a;
+    --line: #ddd2bd;
+    --gold: #a9852f;
+    --gold-soft: #cba65a;
+    --apex: #7c5a8f;
+    --apex-deep: #5e4170;
+    --mid: #c08a3e;
+    --mid-deep: #9c6c26;
+    --base: #4f7a6b;
+    --base-deep: #355648;
+    --bridge: #8a8f6a;
+    --shadow: 0 10px 30px rgba(40,32,18,0.12);
+    --radius: 14px;
+    font-size: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #faf5ea 0%, transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  header.hero { text-align: center; margin-bottom: 18px; }
+  .kicker {
+    letter-spacing: 0.32em; text-transform: uppercase;
+    font-size: 0.72rem; color: var(--gold);
+    font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 600;
+  }
+  h1 {
+    font-size: clamp(2.1rem, 4vw, 3.1rem);
+    margin: 8px 0 6px; font-weight: 600; letter-spacing: 0.01em;
+  }
+  .purpose {
+    max-width: 720px; margin: 0 auto; color: var(--ink-soft);
+    font-style: italic; font-size: 1.06rem;
+  }
+  .tiers-of-purpose {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    margin: 18px 0 4px; font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+  .tiers-of-purpose span {
+    font-size: 0.78rem; letter-spacing: 0.04em; color: var(--ink-soft);
+    background: var(--bg-soft); border: 1px solid var(--line);
+    padding: 5px 12px; border-radius: 999px;
+  }
+  .tiers-of-purpose b { color: var(--gold); font-weight: 600; }
+
+  .layout {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 34px;
+    margin-top: 26px; align-items: start;
+  }
+  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+
+  /* Pyramid */
+  .pyramid-card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 26px 22px 22px;
+  }
+  .section-label {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); font-weight: 700; margin-bottom: 14px;
+  }
+  svg.pyramid { width: 100%; height: auto; display: block; cursor: pointer; }
+  svg.pyramid .band { transition: transform 0.18s ease, filter 0.18s ease; }
+  svg.pyramid .band:hover { filter: brightness(1.06); }
+  svg.pyramid .band.active { filter: brightness(1.12) drop-shadow(0 6px 14px rgba(0,0,0,0.18)); }
+  svg.pyramid text { font-family: "Iowan Old Style", Palatino, Georgia, serif; pointer-events: none; }
+  svg.pyramid .band-title { font-weight: 600; fill: #fff; }
+  svg.pyramid .band-sub { fill: rgba(255,255,255,0.82); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .bridge-note {
+    margin-top: 14px; text-align: center; font-size: 0.86rem; color: var(--ink-soft);
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+  .bridge-note b { color: var(--bridge); filter: brightness(0.8); }
+  .northstar {
+    margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line);
+    font-size: 0.9rem; color: var(--ink-soft); font-style: italic; text-align: center;
+  }
+
+  /* Detail panel */
+  .detail {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 26px 24px; min-height: 320px;
+  }
+  .detail h2 { margin: 4px 0 2px; font-size: 1.55rem; }
+  .detail .lead { color: var(--ink-soft); font-style: italic; margin: 0 0 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+  .chip {
+    font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.8rem;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--bg-soft); color: var(--ink);
+  }
+  .chip.spine { border-color: var(--gold); color: var(--gold); font-weight: 600; }
+  .chip.gap { background: #f6e3c9; border-color: var(--mid); color: var(--mid-deep); font-weight: 600; }
+  .detail h3 {
+    font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.74rem;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold);
+    margin: 20px 0 8px;
+  }
+  .detail p { margin: 0 0 10px; }
+  .thinkers { color: var(--ink-soft); font-size: 0.95rem; }
+
+  /* Projects */
+  .project { border-left: 3px solid var(--apex); padding: 6px 0 6px 14px; margin-bottom: 14px; }
+  .project .t { font-weight: 600; font-size: 1.05rem; }
+  .project .d { color: var(--ink-soft); font-size: 0.92rem; }
+  .project .meta { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.72rem; letter-spacing: 0.05em; color: var(--gold); text-transform: uppercase; margin-top: 3px; }
+
+  /* Reading shelf */
+  .shelf { display: flex; gap: 10px; flex-wrap: wrap; }
+  .book {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 14px; font-size: 0.9rem;
+  }
+  .book b { display: block; }
+  .book span { color: var(--ink-soft); font-size: 0.82rem; }
+
+  /* Burst logger */
+  .full { grid-column: 1 / -1; }
+  .burst-card {
+    margin-top: 34px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 24px;
+  }
+  .burst-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+  .burst-head h2 { margin: 0; font-size: 1.4rem; }
+  .rhythm {
+    font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.8rem; color: var(--ink-soft);
+  }
+  .rhythm b { color: var(--gold); }
+  .burst-form { display: grid; grid-template-columns: 180px 1fr auto; gap: 12px; margin: 16px 0 6px; align-items: end; }
+  @media (max-width: 720px) { .burst-form { grid-template-columns: 1fr; } }
+  label.fld { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); display: block; margin-bottom: 5px; }
+  select, input, textarea {
+    width: 100%; font-family: inherit; font-size: 0.95rem; color: var(--ink);
+    background: #fffdf8; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
+  }
+  textarea { resize: vertical; min-height: 46px; }
+  button.add {
+    font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 0.9rem;
+    background: var(--gold); color: #fff; border: none; border-radius: 9px;
+    padding: 11px 22px; cursor: pointer; white-space: nowrap; transition: background 0.15s;
+  }
+  button.add:hover { background: var(--mid-deep); }
+  .stats { display: flex; gap: 22px; margin: 14px 0 4px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .stat b { font-size: 1.5rem; display: block; color: var(--gold); }
+  .stat span { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+  .log { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; max-height: 320px; overflow-y: auto; }
+  .entry { padding: 10px 0; border-bottom: 1px dashed var(--line); display: flex; gap: 12px; }
+  .entry:last-child { border-bottom: none; }
+  .entry .tag {
+    flex-shrink: 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.66rem;
+    letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+    color: #fff; height: fit-content; margin-top: 2px;
+  }
+  .entry .body { flex: 1; }
+  .entry .when { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.72rem; color: var(--ink-soft); }
+  .entry .txt { margin-top: 2px; }
+  .entry .del { background: none; border: none; color: var(--ink-soft); cursor: pointer; font-size: 0.8rem; opacity: 0.5; }
+  .entry .del:hover { opacity: 1; color: #a33; }
+  .empty { color: var(--ink-soft); font-style: italic; padding: 16px 0; }
+  footer { text-align: center; margin-top: 40px; color: var(--ink-soft); font-size: 0.8rem; font-family: ui-sans-serif, system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">A personal operating system</div>
+    <h1>The Life System</h1>
+    <p class="purpose">Creating heaven on earth: acting from love, and contributing outward. Writing and intellectual life are instruments of that purpose, not ends in themselves.</p>
+    <div class="tiers-of-purpose">
+      <span>Tier one: <b>the self</b></span>
+      <span>Tier two: <b>those close to me</b></span>
+      <span>Tier three: <b>the wider world</b></span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="pyramid-card">
+      <div class="section-label">The structure</div>
+      <svg class="pyramid" viewBox="0 0 560 380" role="img" aria-label="The three levels of the life system">
+        <!-- Apex -->
+        <g class="band" data-key="apex">
+          <polygon points="280,18 360,150 200,150" fill="#7c5a8f"></polygon>
+          <text class="band-title" x="280" y="118" text-anchor="middle" font-size="15">Creative Output</text>
+        </g>
+        <!-- Middle -->
+        <g class="band" data-key="mid">
+          <polygon points="195,158 365,158 435,272 125,272" fill="#c08a3e"></polygon>
+          <text class="band-title" x="280" y="208" text-anchor="middle" font-size="16">Intellectual Disciplines</text>
+          <text class="band-sub" x="280" y="230" text-anchor="middle" font-size="10.5">conceptual literacy across domains</text>
+        </g>
+        <!-- Base -->
+        <g class="band" data-key="base">
+          <polygon points="120,280 440,280 510,362 50,362" fill="#4f7a6b"></polygon>
+          <text class="band-title" x="280" y="318" text-anchor="middle" font-size="16">Faith and Contemplative Practice</text>
+          <text class="band-sub" x="280" y="339" text-anchor="middle" font-size="10.5">the ground everything rests on</text>
+        </g>
+        <!-- Bridge marker -->
+        <g class="band" data-key="bridge">
+          <rect x="455" y="200" width="86" height="60" rx="8" fill="#8a8f6a"></rect>
+          <text class="band-title" x="498" y="224" text-anchor="middle" font-size="10.5">Journal</text>
+          <text class="band-title" x="498" y="240" text-anchor="middle" font-size="10.5">&amp; Reflection</text>
+          <line x1="448" y1="230" x2="430" y2="230" stroke="#8a8f6a" stroke-width="2" stroke-dasharray="3 3"></line>
+        </g>
+      </svg>
+      <p class="bridge-note"><b>Journal and Reflection</b> bridges the ground and the contribution: raw daily journaling and periodic structured reflection.</p>
+      <p class="northstar">North star: Dostoevsky. A person who engaged everything, challenged everything, and held it all within a hard-won faith.</p>
+    </div>
+
+    <div class="detail" id="detail"><!-- filled by JS --></div>
+  </div>
+
+  <div class="burst-card">
+    <div class="burst-head">
+      <h2>Today's burst</h2>
+      <div class="rhythm">Rhythm: <b>15 to 20 minutes</b> of daily capture, one <b>60 to 90 minute</b> weekly session.</div>
+    </div>
+    <div class="burst-form">
+      <div>
+        <label class="fld" for="b-tier">Where it lands</label>
+        <select id="b-tier">
+          <option value="base">Faith and Contemplative</option>
+          <option value="mid" selected>Intellectual Disciplines</option>
+          <option value="apex">Creative Output</option>
+          <option value="bridge">Journal and Reflection</option>
+        </select>
+      </div>
+      <div>
+        <label class="fld" for="b-text">The one-sentence version first</label>
+        <textarea id="b-text" placeholder="Capture the core claim or thought in a sentence. Refine later."></textarea>
+      </div>
+      <button class="add" id="b-add">Log it</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="s-total">0</b><span>bursts logged</span></div>
+      <div class="stat"><b id="s-week">0</b><span>this week</span></div>
+      <div class="stat"><b id="s-today">0</b><span>today</span></div>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <footer>First draft. Built around the pyramid: ground, disciplines, output. Notes flow outward through the Obsidian vault.</footer>
+</div>
+
+<script>
+/* ---------- Content model (the pyramid) ---------- */
+const TIERS = {
+  apex: {
+    color: "#7c5a8f",
+    title: "Creative and Expressive Output",
+    lead: "Where everything else is processed, tested, and consolidated into a distinctive voice.",
+    intent: "The aim is genuine ideas and a personal voice, not competent imitation. Essays and prose are the proving ground; the standard is originality.",
+    items: [
+      { label: "Essays", spine: false },
+      { label: "Prose and short fiction", spine: false },
+      { label: "A distinctive personal voice", spine: false }
+    ],
+    projects: [
+      { t: "The Shadows of the State", d: "Comparative essay connecting Jung's collective shadow psychology to Orwell's Nineteen Eighty-Four.", meta: "Essay in progress" },
+      { t: "Late Light", d: "A short story.", meta: "Fiction in progress" }
+    ],
+    reading: [
+      { b: "Lord Jim", a: "Joseph Conrad" },
+      { b: "Nostromo", a: "Joseph Conrad" }
+    ]
+  },
+  mid: {
+    color: "#c08a3e",
+    title: "Intellectual Disciplines",
+    lead: "Pursued as conceptual literacy rather than technical expertise, read syntopically across domains.",
+    intent: "Each discipline is a way of seeing, not a credential. The goal is to synthesise across them into original thought.",
+    items: [
+      { label: "Philosophy", note: "the spine", spine: true },
+      { label: "Theology and Spirituality", note: "peer to philosophy" },
+      { label: "Psychology", note: "Jung, Dispenza, Tolle, Hawkins" },
+      { label: "Economics", note: "from Gary's Economics toward Piketty" },
+      { label: "Politics", note: "developing in parallel" },
+      { label: "History", note: "the priority gap", gap: true },
+      { label: "Sociology", note: "between psychology and politics" },
+      { label: "Sciences", note: "conceptual: evolutionary biology, neuroscience" },
+      { label: "Living Practice", note: "food, health, embodied knowledge" }
+    ],
+    projects: [],
+    reading: []
+  },
+  base: {
+    color: "#4f7a6b",
+    title: "Faith and Contemplative Practice",
+    lead: "Not a discipline among others, but the root from which values and purpose flow.",
+    intent: "This level is inhabited and returned to daily rather than analytically interrogated. It is the ground everything else rests on.",
+    items: [
+      { label: "Christian faith", spine: false },
+      { label: "Meditation and contemplative practice", spine: false },
+      { label: "The Christian mystical tradition", spine: false }
+    ],
+    thinkers: "Dostoevsky, Jung on the numinous, C.S. Lewis, the mystics.",
+    projects: [],
+    reading: []
+  },
+  bridge: {
+    color: "#8a8f6a",
+    title: "Journal and Reflection",
+    lead: "The layer that bridges the ground and the contribution.",
+    intent: "Two distinct practices: raw daily journaling, and periodic structured reflection that carries unresolved questions forward and refines values and purpose over time.",
+    items: [
+      { label: "Daily journaling", spine: false },
+      { label: "Periodic structured reflection", spine: false }
+    ],
+    projects: [],
+    reading: []
+  }
+};
+
+const ADLER = "Method across all of it: Adler's three stages. Inspectional, then analytical, then syntopical.";
+
+/* ---------- Detail panel rendering ---------- */
+const detail = document.getElementById("detail");
+function renderDetail(key) {
+  const t = TIERS[key];
+  let html = "";
+  html += '<h2 style="color:' + t.color + '">' + t.title + "</h2>";
+  html += '<p class="lead">' + t.lead + "</p>";
+  html += "<p>" + t.intent + "</p>";
+
+  html += '<h3>What lives here</h3><div class="chips">';
+  t.items.forEach(function (it) {
+    let cls = "chip";
+    if (it.spine) cls += " spine";
+    if (it.gap) cls += " gap";
+    const note = it.note ? ' <span style="opacity:.7">(' + it.note + ")</span>" : "";
+    html += '<span class="' + cls + '">' + it.label + note + "</span>";
+  });
+  html += "</div>";
+
+  if (t.thinkers) {
+    html += '<h3>Companions</h3><p class="thinkers">' + t.thinkers + "</p>";
+  }
+
+  if (t.projects && t.projects.length) {
+    html += "<h3>Active projects</h3>";
+    t.projects.forEach(function (p) {
+      html += '<div class="project"><div class="t">' + p.t + '</div><div class="d">' + p.d + '</div><div class="meta">' + p.meta + "</div></div>";
+    });
+  }
+
+  if (t.reading && t.reading.length) {
+    html += '<h3>On the reading shelf</h3><div class="shelf">';
+    t.reading.forEach(function (r) {
+      html += '<div class="book"><b>' + r.b + "</b><span>" + r.a + "</span></div>";
+    });
+    html += "</div>";
+  }
+
+  if (key === "mid") {
+    html += '<h3>Working method</h3><p class="thinkers">' + ADLER + "</p>";
+  }
+
+  detail.innerHTML = html;
+}
+
+/* band selection */
+const bands = document.querySelectorAll("svg.pyramid .band");
+function selectBand(key) {
+  bands.forEach(function (b) { b.classList.toggle("active", b.dataset.key === key); });
+  renderDetail(key);
+}
+bands.forEach(function (b) {
+  b.addEventListener("click", function () { selectBand(b.dataset.key); });
+});
+selectBand("base"); // start on the foundation
+
+/* ---------- Burst logger (local persistence) ---------- */
+const KEY = "lifeSystem.bursts.v1";
+const TAGCOLOR = { base: "#4f7a6b", mid: "#c08a3e", apex: "#7c5a8f", bridge: "#8a8f6a" };
+const TAGNAME = { base: "Faith", mid: "Disciplines", apex: "Creative", bridge: "Journal" };
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+  catch (e) { return []; }
+}
+function save(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
+
+function startOfWeek(d) {
+  const x = new Date(d);
+  const day = (x.getDay() + 6) % 7; // Monday start
+  x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - day);
+  return x.getTime();
+}
+function isToday(ts) {
+  const a = new Date(ts), b = new Date();
+  return a.toDateString() === b.toDateString();
+}
+
+function fmt(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ", " +
+    d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+const logEl = document.getElementById("log");
+function render() {
+  const list = load();
+  document.getElementById("s-total").textContent = list.length;
+  const ws = startOfWeek(Date.now());
+  document.getElementById("s-week").textContent = list.filter(function (e) { return e.ts >= ws; }).length;
+  document.getElementById("s-today").textContent = list.filter(function (e) { return isToday(e.ts); }).length;
+
+  if (!list.length) {
+    logEl.innerHTML = '<div class="empty">No bursts yet. Capture one sentence above to begin.</div>';
+    return;
+  }
+  let html = "";
+  list.slice().reverse().forEach(function (e) {
+    html += '<div class="entry">' +
+      '<span class="tag" style="background:' + TAGCOLOR[e.tier] + '">' + TAGNAME[e.tier] + "</span>" +
+      '<div class="body"><div class="when">' + fmt(e.ts) + "</div>" +
+      '<div class="txt">' + escapeHtml(e.text) + "</div></div>" +
+      '<button class="del" data-id="' + e.ts + '" title="Remove">remove</button></div>';
+  });
+  logEl.innerHTML = html;
+  logEl.querySelectorAll(".del").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const id = Number(btn.dataset.id);
+      save(load().filter(function (e) { return e.ts !== id; }));
+      render();
+    });
+  });
+}
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+document.getElementById("b-add").addEventListener("click", function () {
+  const text = document.getElementById("b-text").value.trim();
+  if (!text) { document.getElementById("b-text").focus(); return; }
+  const tier = document.getElementById("b-tier").value;
+  const list = load();
+  list.push({ ts: Date.now(), tier: tier, text: text });
+  save(list);
+  document.getElementById("b-text").value = "";
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
