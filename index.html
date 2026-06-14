@@ -2,470 +2,890 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
 <title>The Life System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #f4efe6;
-    --bg-soft: #efe7d8;
-    --panel: #fbf8f1;
-    --ink: #23201b;
-    --ink-soft: #5c554a;
-    --line: #ddd2bd;
-    --gold: #a9852f;
-    --gold-soft: #cba65a;
-    --apex: #7c5a8f;
-    --apex-deep: #5e4170;
-    --mid: #c08a3e;
-    --mid-deep: #9c6c26;
-    --base: #4f7a6b;
-    --base-deep: #355648;
-    --bridge: #8a8f6a;
-    --shadow: 0 10px 30px rgba(40,32,18,0.12);
-    --radius: 14px;
-    font-size: 16px;
+    --bg:        #0D0D0F;
+    --bg-raise:  #131318;
+    --surface:   #1B1B21;
+    --surface-2: #2A2A30;
+    --line:      #2F2F37;
+    --ink:       #F0EDE8;
+    --ink-soft:  #A6A29A;
+    --ink-faint: #6E6A63;
+    --gold:      #C9A84C;
+    --gold-soft: rgba(201,168,76,0.14);
+    --gold-line: rgba(201,168,76,0.35);
+    --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --radius: 16px;
+    --radius-sm: 12px;
+    --nav-h: 76px;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
   body {
-    background:
-      radial-gradient(1200px 600px at 80% -10%, #faf5ea 0%, transparent 60%),
-      var(--bg);
+    background: var(--bg);
     color: var(--ink);
-    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-family: var(--sans);
+    font-weight: 400;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 24px 80px; }
+  .serif { font-family: var(--serif); }
+  button { font-family: var(--sans); cursor: pointer; border: none; background: none; color: inherit; }
+  input, textarea { font-family: var(--sans); }
+  ::selection { background: var(--gold-soft); }
 
-  header.hero { text-align: center; margin-bottom: 18px; }
-  .kicker {
-    letter-spacing: 0.32em; text-transform: uppercase;
-    font-size: 0.72rem; color: var(--gold);
-    font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 600;
+  /* ---------- App shell ---------- */
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
   }
-  h1 {
-    font-size: clamp(2.1rem, 4vw, 3.1rem);
-    margin: 8px 0 6px; font-weight: 600; letter-spacing: 0.01em;
+  .screen {
+    display: none;
+    padding: 30px 22px calc(var(--nav-h) + 40px);
+    min-height: 100vh;
+    animation: fade .35s ease;
   }
-  .purpose {
-    max-width: 720px; margin: 0 auto; color: var(--ink-soft);
-    font-style: italic; font-size: 1.06rem;
-  }
-  .tiers-of-purpose {
-    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-    margin: 18px 0 4px; font-family: ui-sans-serif, system-ui, sans-serif;
-  }
-  .tiers-of-purpose span {
-    font-size: 0.78rem; letter-spacing: 0.04em; color: var(--ink-soft);
-    background: var(--bg-soft); border: 1px solid var(--line);
-    padding: 5px 12px; border-radius: 999px;
-  }
-  .tiers-of-purpose b { color: var(--gold); font-weight: 600; }
+  .screen.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-  .layout {
-    display: grid; grid-template-columns: 1.05fr 1fr; gap: 34px;
-    margin-top: 26px; align-items: start;
+  .eyebrow {
+    font-size: 0.66rem; letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--gold); font-weight: 600; margin: 0 0 14px;
   }
-  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+  .page-title { font-family: var(--serif); font-size: 1.9rem; font-weight: 600; margin: 0 0 4px; letter-spacing: 0.01em; }
+  .page-sub { color: var(--ink-soft); font-size: 0.92rem; margin: 0 0 26px; }
+  .section-head {
+    font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--ink-faint); font-weight: 600; margin: 34px 0 14px;
+  }
+  .section-head:first-of-type { margin-top: 6px; }
 
-  /* Pyramid */
-  .pyramid-card {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: var(--radius); box-shadow: var(--shadow);
-    padding: 26px 22px 22px;
+  /* ---------- Launch ---------- */
+  #launch { display: none; padding: 0; }
+  #launch.active { display: flex; flex-direction: column; min-height: 100vh; }
+  .launch-top {
+    padding: 64px 26px 20px;
   }
-  .section-label {
-    font-family: ui-sans-serif, system-ui, sans-serif;
-    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--gold); font-weight: 700; margin-bottom: 14px;
+  .launch-greeting {
+    font-family: var(--serif); font-weight: 500; font-size: 2rem; line-height: 1.25;
+    margin: 0; color: var(--ink); letter-spacing: 0.01em;
   }
-  svg.pyramid { width: 100%; height: auto; display: block; cursor: pointer; }
-  svg.pyramid .band { transition: transform 0.18s ease, filter 0.18s ease; }
-  svg.pyramid .band:hover { filter: brightness(1.06); }
-  svg.pyramid .band.active { filter: brightness(1.12) drop-shadow(0 6px 14px rgba(0,0,0,0.18)); }
-  svg.pyramid text { font-family: "Iowan Old Style", Palatino, Georgia, serif; pointer-events: none; }
-  svg.pyramid .band-title { font-weight: 600; fill: #fff; }
-  svg.pyramid .band-sub { fill: rgba(255,255,255,0.82); font-family: ui-sans-serif, system-ui, sans-serif; }
-  .bridge-note {
-    margin-top: 14px; text-align: center; font-size: 0.86rem; color: var(--ink-soft);
-    font-family: ui-sans-serif, system-ui, sans-serif;
+  .launch-greeting .accent { color: var(--gold); font-style: italic; }
+  .launch-date { color: var(--ink-faint); font-size: 0.8rem; letter-spacing: 0.04em; margin-top: 12px; text-transform: uppercase; }
+
+  .tiles {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    padding: 14px 22px calc(var(--nav-h) + 40px);
+    flex: 1; align-content: center;
   }
-  .bridge-note b { color: var(--bridge); filter: brightness(0.8); }
-  .northstar {
-    margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line);
-    font-size: 0.9rem; color: var(--ink-soft); font-style: italic; text-align: center;
+  .tile {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    aspect-ratio: 1 / 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; text-align: center;
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .tile:active { transform: scale(0.97); }
+  .tile:hover { border-color: var(--gold-line); background: var(--bg-raise); }
+  .tile svg { width: 34px; height: 34px; stroke: var(--gold); fill: none; stroke-width: 1.4; }
+  .tile .label { font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-soft); font-weight: 500; }
+  .tile:hover .label { color: var(--ink); }
+
+  /* ---------- Compose overlay ---------- */
+  #compose {
+    position: fixed; inset: 0; z-index: 60;
+    background: var(--bg);
+    display: none; flex-direction: column;
+    max-width: 480px; margin: 0 auto;
+    border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+    animation: fade .3s ease;
+  }
+  #compose.open { display: flex; }
+  .compose-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 22px 6px;
+  }
+  .compose-mode { font-size: 0.66rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  .compose-close { color: var(--ink-faint); font-size: 1.4rem; line-height: 1; padding: 4px 8px; }
+  .compose-prompt {
+    font-family: var(--serif); font-style: italic; font-size: 1.25rem; line-height: 1.4;
+    color: var(--ink-soft); padding: 10px 24px 18px; margin: 0;
+  }
+  #compose-text {
+    flex: 1; width: 100%; resize: none; border: none; outline: none;
+    background: transparent; color: var(--ink);
+    font-size: 1.12rem; line-height: 1.65; padding: 0 24px;
+    font-family: var(--serif); font-weight: 500;
+  }
+  #compose-text::placeholder { color: var(--ink-faint); }
+  .compose-foot {
+    display: flex; justify-content: flex-end; align-items: center; gap: 16px;
+    padding: 18px 22px calc(22px + env(safe-area-inset-bottom));
+  }
+  .send-btn {
+    background: var(--gold); color: #1a1505; font-weight: 600;
+    padding: 13px 30px; border-radius: 999px; font-size: 0.9rem; letter-spacing: 0.03em;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .send-btn:active { transform: scale(0.96); }
+  .send-btn svg { width: 16px; height: 16px; stroke: #1a1505; fill: none; stroke-width: 2; }
+
+  /* dissolve confirmation */
+  .dissolve { position: fixed; inset: 0; z-index: 70; pointer-events: none; max-width: 480px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: center; padding: 0 40px; }
+  .dissolve span { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--ink); text-align: center;
+    animation: lift 1.5s ease forwards; }
+  @keyframes lift {
+    0%   { opacity: 0; transform: translateY(20px); }
+    25%  { opacity: 1; transform: translateY(0); }
+    70%  { opacity: 1; transform: translateY(-8px); }
+    100% { opacity: 0; transform: translateY(-60px); filter: blur(6px); }
   }
 
-  /* Detail panel */
-  .detail {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: var(--radius); box-shadow: var(--shadow);
-    padding: 26px 24px; min-height: 320px;
+  /* ---------- Cards / banners ---------- */
+  .banner {
+    background: var(--surface); border: 1px solid var(--line); border-left: 2px solid var(--gold-line);
+    border-radius: var(--radius-sm); padding: 15px 16px; margin-bottom: 11px;
+    transition: border-color .18s ease, background .18s ease;
   }
-  .detail h2 { margin: 4px 0 2px; font-size: 1.55rem; }
-  .detail .lead { color: var(--ink-soft); font-style: italic; margin: 0 0 16px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
-  .chip {
-    font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.8rem;
-    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
-    background: var(--bg-soft); color: var(--ink);
-  }
-  .chip.spine { border-color: var(--gold); color: var(--gold); font-weight: 600; }
-  .chip.gap { background: #f6e3c9; border-color: var(--mid); color: var(--mid-deep); font-weight: 600; }
-  .detail h3 {
-    font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.74rem;
-    letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold);
-    margin: 20px 0 8px;
-  }
-  .detail p { margin: 0 0 10px; }
-  .thinkers { color: var(--ink-soft); font-size: 0.95rem; }
+  .banner:hover { border-color: var(--gold-line); background: var(--bg-raise); }
+  .banner .b-line { font-family: var(--serif); font-size: 1.02rem; line-height: 1.45; color: var(--ink); }
+  .banner .b-meta { display: flex; gap: 10px; align-items: center; margin-top: 9px; }
+  .pill { font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold);
+    border: 1px solid var(--gold-line); border-radius: 999px; padding: 3px 9px; font-weight: 600; }
+  .pill.disc { color: var(--ink-soft); border-color: var(--line); }
+  .stamp { font-size: 0.74rem; color: var(--ink-faint); }
+  .b-prompt { font-style: italic; color: var(--ink-soft); font-size: 0.92rem; margin: 9px 0 0; font-family: var(--serif); }
 
-  /* Projects */
-  .project { border-left: 3px solid var(--apex); padding: 6px 0 6px 14px; margin-bottom: 14px; }
-  .project .t { font-weight: 600; font-size: 1.05rem; }
-  .project .d { color: var(--ink-soft); font-size: 0.92rem; }
-  .project .meta { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.72rem; letter-spacing: 0.05em; color: var(--gold); text-transform: uppercase; margin-top: 3px; }
+  .b-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .act {
+    font-size: 0.74rem; letter-spacing: 0.04em; padding: 8px 15px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--ink-soft); font-weight: 500;
+    transition: all .15s ease;
+  }
+  .act:hover { color: var(--ink); border-color: var(--ink-faint); }
+  .act.primary { background: var(--gold-soft); color: var(--gold); border-color: var(--gold-line); }
+  .act.primary:hover { background: rgba(201,168,76,0.22); }
+  .act.ghost { border-color: transparent; color: var(--ink-faint); }
+  .act.ghost:hover { color: var(--ink-soft); }
 
-  /* Reading shelf */
-  .shelf { display: flex; gap: 10px; flex-wrap: wrap; }
-  .book {
-    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px;
-    padding: 10px 14px; font-size: 0.9rem;
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 16px; margin-bottom: 12px;
   }
-  .book b { display: block; }
-  .book span { color: var(--ink-soft); font-size: 0.82rem; }
+  .card .c-title { font-family: var(--serif); font-size: 1.08rem; font-weight: 600; margin: 0; }
+  .card .c-body { color: var(--ink-soft); font-size: 0.92rem; margin: 7px 0 0; }
+  .card .c-meta { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
 
-  /* Burst logger */
-  .full { grid-column: 1 / -1; }
-  .burst-card {
-    margin-top: 34px; background: var(--panel); border: 1px solid var(--line);
-    border-radius: var(--radius); box-shadow: var(--shadow); padding: 26px 24px;
+  .empty { color: var(--ink-faint); font-size: 0.9rem; font-style: italic; padding: 18px 2px; border: 1px dashed var(--line);
+    border-radius: var(--radius-sm); text-align: center; font-family: var(--serif); }
+
+  .prompt-card {
+    background: linear-gradient(160deg, rgba(201,168,76,0.10), rgba(201,168,76,0.02));
+    border: 1px solid var(--gold-line); border-radius: var(--radius);
+    padding: 20px 18px; margin-top: 4px;
   }
-  .burst-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }
-  .burst-head h2 { margin: 0; font-size: 1.4rem; }
-  .rhythm {
-    font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.8rem; color: var(--ink-soft);
+  .prompt-card .q { font-family: var(--serif); font-style: italic; font-size: 1.15rem; line-height: 1.45; color: var(--ink); margin: 0; }
+  .prompt-card .src { font-size: 0.72rem; color: var(--ink-faint); margin: 11px 0 0; letter-spacing: 0.02em; }
+
+  /* ---------- Patterns / rhythm ---------- */
+  .rhythm { margin: 4px 0 6px; }
+  .rhythm-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+  .rhythm-legend span { font-size: 0.72rem; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 6px; }
+  .dot-key { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .rhythm-grid { display: grid; grid-template-columns: repeat(15, 1fr); gap: 6px; }
+  .rcell { aspect-ratio: 1/1; border-radius: 3px; background: var(--surface-2); position: relative; }
+  .rcell .stack { position: absolute; inset: 0; display: flex; flex-direction: column-reverse; border-radius: 3px; overflow: hidden; }
+  .rcell .seg { width: 100%; }
+
+  /* ---------- Feed ---------- */
+  .feed-search {
+    display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 999px; padding: 11px 16px; margin-bottom: 8px;
   }
-  .rhythm b { color: var(--gold); }
-  .burst-form { display: grid; grid-template-columns: 180px 1fr auto; gap: 12px; margin: 16px 0 6px; align-items: end; }
-  @media (max-width: 720px) { .burst-form { grid-template-columns: 1fr; } }
-  label.fld { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); display: block; margin-bottom: 5px; }
-  select, input, textarea {
-    width: 100%; font-family: inherit; font-size: 0.95rem; color: var(--ink);
-    background: #fffdf8; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
+  .feed-search svg { width: 16px; height: 16px; stroke: var(--ink-faint); fill: none; stroke-width: 1.6; flex: none; }
+  .feed-search input { flex: 1; background: none; border: none; outline: none; color: var(--ink); font-size: 0.9rem; }
+  .feed-search input::placeholder { color: var(--ink-faint); }
+
+  .post { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 12px; }
+  .post-head { display: flex; align-items: center; gap: 11px; margin-bottom: 11px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); color: var(--gold);
+    display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 600; font-size: 0.95rem; flex: none; }
+  .post-who { font-size: 0.86rem; font-weight: 600; color: var(--ink); }
+  .post-src { font-size: 0.72rem; color: var(--ink-faint); }
+  .post-body { font-size: 0.95rem; line-height: 1.6; color: var(--ink); }
+  .post-body.serif { font-family: var(--serif); font-size: 1.02rem; line-height: 1.55; }
+  .post-actions { display: flex; gap: 22px; margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+  .post-actions button { display: inline-flex; align-items: center; gap: 7px; font-size: 0.76rem; color: var(--ink-faint); transition: color .15s ease; }
+  .post-actions button:hover { color: var(--ink-soft); }
+  .post-actions button.liked { color: var(--gold); }
+  .post-actions svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+  .strip-head { display: flex; justify-content: space-between; align-items: baseline; }
+
+  /* ---------- Profile panels ---------- */
+  .bio { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  .bio .pic { width: 60px; height: 60px; border-radius: 50%; flex: none;
+    background: radial-gradient(circle at 35% 30%, #34343c, #18181d);
+    border: 1px solid var(--gold-line); color: var(--gold);
+    display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
+  .bio .who { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; }
+  .bio .tag { color: var(--ink-soft); font-size: 0.85rem; }
+
+  .panel { border: 1px solid var(--line); border-radius: var(--radius-sm); margin-bottom: 12px; overflow: hidden; background: var(--surface); }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 16px; }
+  .panel-head .pt { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; }
+  .panel-head .chev { color: var(--ink-faint); transition: transform .25s ease; font-size: 0.8rem; }
+  .panel.open .chev { transform: rotate(90deg); color: var(--gold); }
+  .panel-body { display: none; padding: 0 16px 16px; }
+  .panel.open .panel-body { display: block; animation: fade .25s ease; }
+  .value-row { display: flex; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); }
+  .value-row .vn { color: var(--gold); font-weight: 600; font-size: 0.9rem; flex: none; min-width: 92px; }
+  .value-row .vd { color: var(--ink-soft); font-size: 0.88rem; }
+  .freeform { color: var(--ink); font-size: 0.96rem; line-height: 1.65; white-space: pre-wrap; font-family: var(--serif); }
+  .freeform.edit { width: 100%; min-height: 120px; background: var(--bg-raise); border: 1px solid var(--gold-line);
+    border-radius: 10px; padding: 12px; resize: vertical; outline: none; }
+  .stamp-line { font-size: 0.72rem; color: var(--ink-faint); margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 0.78rem; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); }
+  .chip.spine { border-color: var(--gold-line); color: var(--gold); }
+  .mini-link { color: var(--gold); font-size: 0.78rem; font-weight: 500; margin-top: 14px; display: inline-block; }
+  .contrib { padding: 12px 0; border-top: 1px solid var(--line); }
+  .contrib .ct { font-family: var(--serif); font-size: 0.98rem; color: var(--ink); }
+  .contrib .cm { font-size: 0.72rem; color: var(--ink-faint); margin-top: 4px; }
+
+  /* ---------- Bottom nav ---------- */
+  nav.bottom {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    max-width: 480px; margin: 0 auto;
+    background: rgba(13,13,15,0.92); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    display: flex; align-items: flex-start; justify-content: space-around;
   }
-  textarea { resize: vertical; min-height: 46px; }
-  button.add {
-    font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 600; font-size: 0.9rem;
-    background: var(--gold); color: #fff; border: none; border-radius: 9px;
-    padding: 11px 22px; cursor: pointer; white-space: nowrap; transition: background 0.15s;
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding-top: 14px; color: var(--ink-faint); transition: color .15s ease;
   }
-  button.add:hover { background: var(--mid-deep); }
-  .stats { display: flex; gap: 22px; margin: 14px 0 4px; font-family: ui-sans-serif, system-ui, sans-serif; }
-  .stat b { font-size: 1.5rem; display: block; color: var(--gold); }
-  .stat span { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
-  .log { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; max-height: 320px; overflow-y: auto; }
-  .entry { padding: 10px 0; border-bottom: 1px dashed var(--line); display: flex; gap: 12px; }
-  .entry:last-child { border-bottom: none; }
-  .entry .tag {
-    flex-shrink: 0; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.66rem;
-    letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
-    color: #fff; height: fit-content; margin-top: 2px;
+  .nav-btn svg { width: 23px; height: 23px; stroke: currentColor; fill: none; stroke-width: 1.5; }
+  .nav-btn .nlabel { font-size: 0.56rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+  .nav-btn.active { color: var(--gold); }
+  .nav-btn.center { position: relative; flex: 0 0 auto; }
+  .nav-btn.center .orb {
+    width: 56px; height: 56px; border-radius: 50%; margin-top: -22px;
+    background: var(--gold); color: #1a1505;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 22px rgba(201,168,76,0.4), 0 0 0 5px var(--bg);
+    transition: transform .18s ease;
   }
-  .entry .body { flex: 1; }
-  .entry .when { font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.72rem; color: var(--ink-soft); }
-  .entry .txt { margin-top: 2px; }
-  .entry .del { background: none; border: none; color: var(--ink-soft); cursor: pointer; font-size: 0.8rem; opacity: 0.5; }
-  .entry .del:hover { opacity: 1; color: #a33; }
-  .empty { color: var(--ink-soft); font-style: italic; padding: 16px 0; }
-  footer { text-align: center; margin-top: 40px; color: var(--ink-soft); font-size: 0.8rem; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .nav-btn.center:active .orb { transform: scale(0.93); }
+  .nav-btn.center .orb svg { width: 26px; height: 26px; stroke: #1a1505; stroke-width: 1.8; }
+  .nav-btn.center .nlabel { color: var(--gold); margin-top: 2px; }
+
+  .fab {
+    position: fixed; top: 22px; right: calc(50% - 240px + 18px); z-index: 40;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--surface); border: 1px solid var(--gold-line); color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .fab svg { width: 19px; height: 19px; stroke: var(--gold); fill: none; stroke-width: 1.8; }
+  @media (max-width: 480px) { .fab { right: 18px; } }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="hero">
-    <div class="kicker">A personal operating system</div>
-    <h1>The Life System</h1>
-    <p class="purpose">Creating heaven on earth: acting from love, and contributing outward. Writing and intellectual life are instruments of that purpose, not ends in themselves.</p>
-    <div class="tiers-of-purpose">
-      <span>Tier one: <b>the self</b></span>
-      <span>Tier two: <b>those close to me</b></span>
-      <span>Tier three: <b>the wider world</b></span>
-    </div>
-  </header>
 
-  <div class="layout">
-    <div class="pyramid-card">
-      <div class="section-label">The structure</div>
-      <svg class="pyramid" viewBox="0 0 560 380" role="img" aria-label="The three levels of the life system">
-        <!-- Apex -->
-        <g class="band" data-key="apex">
-          <polygon points="280,18 360,150 200,150" fill="#7c5a8f"></polygon>
-          <text class="band-title" x="280" y="118" text-anchor="middle" font-size="15">Creative Output</text>
-        </g>
-        <!-- Middle -->
-        <g class="band" data-key="mid">
-          <polygon points="195,158 365,158 435,272 125,272" fill="#c08a3e"></polygon>
-          <text class="band-title" x="280" y="208" text-anchor="middle" font-size="16">Intellectual Disciplines</text>
-          <text class="band-sub" x="280" y="230" text-anchor="middle" font-size="10.5">conceptual literacy across domains</text>
-        </g>
-        <!-- Base -->
-        <g class="band" data-key="base">
-          <polygon points="120,280 440,280 510,362 50,362" fill="#4f7a6b"></polygon>
-          <text class="band-title" x="280" y="318" text-anchor="middle" font-size="16">Faith and Contemplative Practice</text>
-          <text class="band-sub" x="280" y="339" text-anchor="middle" font-size="10.5">the ground everything rests on</text>
-        </g>
-        <!-- Bridge marker -->
-        <g class="band" data-key="bridge">
-          <rect x="455" y="200" width="86" height="60" rx="8" fill="#8a8f6a"></rect>
-          <text class="band-title" x="498" y="224" text-anchor="middle" font-size="10.5">Journal</text>
-          <text class="band-title" x="498" y="240" text-anchor="middle" font-size="10.5">&amp; Reflection</text>
-          <line x1="448" y1="230" x2="430" y2="230" stroke="#8a8f6a" stroke-width="2" stroke-dasharray="3 3"></line>
-        </g>
-      </svg>
-      <p class="bridge-note"><b>Journal and Reflection</b> bridges the ground and the contribution: raw daily journaling and periodic structured reflection.</p>
-      <p class="northstar">North star: Dostoevsky. A person who engaged everything, challenged everything, and held it all within a hard-won faith.</p>
+<div id="app">
+
+  <!-- ================= LAUNCH ================= -->
+  <section id="launch" class="active">
+    <div class="launch-top">
+      <h1 class="launch-greeting">What are you carrying<br>today, <span class="accent">Jay</span>?</h1>
+      <div class="launch-date" id="launch-date"></div>
+    </div>
+    <div class="tiles">
+      <button class="tile" data-mode="journal">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5V6a2 2 0 0 1 2-2h11l3 3v12.5"/><path d="M14 4v4h4"/><path d="M8 12h7M8 16h5"/></svg>
+        <span class="label">Journal</span>
+      </button>
+      <button class="tile" data-mode="faith">
+        <svg viewBox="0 0 24 24"><path d="M12 3c0 4 3 6 3 9a3 3 0 0 1-6 0c0-3 3-5 3-9z"/><path d="M9 19h6"/></svg>
+        <span class="label">Faith</span>
+      </button>
+      <button class="tile" data-mode="idea">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+        <span class="label">Idea</span>
+      </button>
+      <button class="tile" data-mode="output">
+        <svg viewBox="0 0 24 24"><path d="M12 20V8"/><path d="M6 14l6-6 6 6"/><path d="M5 4h14"/></svg>
+        <span class="label">Output</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= REFLECTION ================= -->
+  <section id="reflection" class="screen">
+    <p class="eyebrow">Reflection</p>
+    <h1 class="page-title">Where entries land</h1>
+    <p class="page-sub">Raw entries get examined, and become patterns.</p>
+
+    <div class="section-head">Unexamined</div>
+    <div id="reflect-banners"></div>
+
+    <div class="section-head">Patterns &mdash; last 30 days</div>
+    <div class="rhythm" id="rhythm"></div>
+
+    <div class="section-head">A prompt from your entries</div>
+    <div class="prompt-card" id="reflect-prompt"></div>
+  </section>
+
+  <!-- ================= PIPELINE ================= -->
+  <section id="pipeline" class="screen">
+    <p class="eyebrow">Pipeline</p>
+    <h1 class="page-title">Knowledge triage</h1>
+    <p class="page-sub">Ideas land here, and the vault is surfaced and processed.</p>
+
+    <div class="section-head">Inbox</div>
+    <div id="pipeline-inbox"></div>
+
+    <div class="section-head">Active concepts</div>
+    <div id="pipeline-concepts"></div>
+
+    <div class="section-head">Synthesis prompt</div>
+    <div class="prompt-card" id="pipeline-prompt"></div>
+    <p style="color:var(--ink-faint);font-size:0.74rem;margin-top:16px;line-height:1.5;">
+      Pipeline is the mobile face of your Obsidian vault. Notes created or filed here are intended to sync two-way with the desktop vault.
+    </p>
+  </section>
+
+  <!-- ================= CONNECTION ================= -->
+  <section id="connection" class="screen">
+    <p class="eyebrow">Connection</p>
+    <h1 class="page-title">Sharing &amp; engagement</h1>
+    <p class="page-sub">Outward contribution: posting, reading, engaging.</p>
+
+    <div class="feed-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" placeholder="Find people and contributions" />
     </div>
 
-    <div class="detail" id="detail"><!-- filled by JS --></div>
-  </div>
+    <div id="ready-strip"></div>
 
-  <div class="burst-card">
-    <div class="burst-head">
-      <h2>Today's burst</h2>
-      <div class="rhythm">Rhythm: <b>15 to 20 minutes</b> of daily capture, one <b>60 to 90 minute</b> weekly session.</div>
-    </div>
-    <div class="burst-form">
+    <div class="section-head">From the people you follow</div>
+    <div id="feed"></div>
+  </section>
+
+  <!-- ================= PROFILE ================= -->
+  <section id="profile" class="screen">
+    <p class="eyebrow">Profile</p>
+
+    <div id="profile-banners" style="margin-bottom:18px;"></div>
+
+    <div class="bio">
+      <div class="pic">J</div>
       <div>
-        <label class="fld" for="b-tier">Where it lands</label>
-        <select id="b-tier">
-          <option value="base">Faith and Contemplative</option>
-          <option value="mid" selected>Intellectual Disciplines</option>
-          <option value="apex">Creative Output</option>
-          <option value="bridge">Journal and Reflection</option>
-        </select>
+        <div class="who serif">Jay</div>
+        <div class="tag" id="bio-line">Reader, writer, contemplative. Building toward a unified, faithful life.</div>
       </div>
-      <div>
-        <label class="fld" for="b-text">The one-sentence version first</label>
-        <textarea id="b-text" placeholder="Capture the core claim or thought in a sentence. Refine later."></textarea>
-      </div>
-      <button class="add" id="b-add">Log it</button>
     </div>
-    <div class="stats">
-      <div class="stat"><b id="s-total">0</b><span>bursts logged</span></div>
-      <div class="stat"><b id="s-week">0</b><span>this week</span></div>
-      <div class="stat"><b id="s-today">0</b><span>today</span></div>
-    </div>
-    <div class="log" id="log"></div>
-  </div>
 
-  <footer>First draft. Built around the pyramid: ground, disciplines, output. Notes flow outward through the Obsidian vault.</footer>
+    <div id="panels" style="margin-top:20px;"></div>
+
+    <div class="section-head">Recent contributions</div>
+    <div id="contributions"></div>
+  </section>
+
 </div>
 
+<!-- floating compose (Connection only) -->
+<button class="fab" id="fab" style="display:none;" title="Write a post">
+  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<!-- ================= COMPOSE OVERLAY ================= -->
+<div id="compose">
+  <div class="compose-bar">
+    <span class="compose-mode" id="compose-mode">Journal</span>
+    <button class="compose-close" id="compose-close">&times;</button>
+  </div>
+  <p class="compose-prompt" id="compose-prompt"></p>
+  <textarea id="compose-text" placeholder="Begin..."></textarea>
+  <div class="compose-foot">
+    <button class="send-btn" id="compose-send">Send
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ================= BOTTOM NAV ================= -->
+<nav class="bottom">
+  <button class="nav-btn" data-nav="connection">
+    <svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M9.5 11l5 0M9.5 13l5 0"/></svg>
+    <span class="nlabel">Connect</span>
+  </button>
+  <button class="nav-btn" data-nav="pipeline">
+    <svg viewBox="0 0 24 24"><path d="M12 21V8"/><path d="M12 8c0-3 2-5 5-5"/><path d="M12 12c0-3-2-5-5-5"/><circle cx="12" cy="21" r="0.6"/></svg>
+    <span class="nlabel">Pipeline</span>
+  </button>
+  <button class="nav-btn center" data-nav="launch">
+    <span class="orb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg></span>
+    <span class="nlabel">Launch</span>
+  </button>
+  <button class="nav-btn" data-nav="reflection">
+    <svg viewBox="0 0 24 24"><path d="M3 14c4-6 8-6 12 0" stroke-linecap="round"/><circle cx="18" cy="16" r="0.8"/><circle cx="20.5" cy="14" r="0.8"/></svg>
+    <span class="nlabel">Reflect</span>
+  </button>
+  <button class="nav-btn" data-nav="profile">
+    <svg viewBox="0 0 24 24"><path d="M12 3c0 5 3 7 3 11a3 3 0 0 1-6 0c0-4 3-6 3-11z"/></svg>
+    <span class="nlabel">Profile</span>
+  </button>
+</nav>
+
 <script>
-/* ---------- Content model (the pyramid) ---------- */
-const TIERS = {
-  apex: {
-    color: "#7c5a8f",
-    title: "Creative and Expressive Output",
-    lead: "Where everything else is processed, tested, and consolidated into a distinctive voice.",
-    intent: "The aim is genuine ideas and a personal voice, not competent imitation. Essays and prose are the proving ground; the standard is originality.",
-    items: [
-      { label: "Essays", spine: false },
-      { label: "Prose and short fiction", spine: false },
-      { label: "A distinctive personal voice", spine: false }
-    ],
-    projects: [
-      { t: "The Shadows of the State", d: "Comparative essay connecting Jung's collective shadow psychology to Orwell's Nineteen Eighty-Four.", meta: "Essay in progress" },
-      { t: "Late Light", d: "A short story.", meta: "Fiction in progress" }
-    ],
-    reading: [
-      { b: "Lord Jim", a: "Joseph Conrad" },
-      { b: "Nostromo", a: "Joseph Conrad" }
-    ]
-  },
-  mid: {
-    color: "#c08a3e",
-    title: "Intellectual Disciplines",
-    lead: "Pursued as conceptual literacy rather than technical expertise, read syntopically across domains.",
-    intent: "Each discipline is a way of seeing, not a credential. The goal is to synthesise across them into original thought.",
-    items: [
-      { label: "Philosophy", note: "the spine", spine: true },
-      { label: "Theology and Spirituality", note: "peer to philosophy" },
-      { label: "Psychology", note: "Jung, Dispenza, Tolle, Hawkins" },
-      { label: "Economics", note: "from Gary's Economics toward Piketty" },
-      { label: "Politics", note: "developing in parallel" },
-      { label: "History", note: "the priority gap", gap: true },
-      { label: "Sociology", note: "between psychology and politics" },
-      { label: "Sciences", note: "conceptual: evolutionary biology, neuroscience" },
-      { label: "Living Practice", note: "food, health, embodied knowledge" }
-    ],
-    projects: [],
-    reading: []
-  },
-  base: {
-    color: "#4f7a6b",
-    title: "Faith and Contemplative Practice",
-    lead: "Not a discipline among others, but the root from which values and purpose flow.",
-    intent: "This level is inhabited and returned to daily rather than analytically interrogated. It is the ground everything else rests on.",
-    items: [
-      { label: "Christian faith", spine: false },
-      { label: "Meditation and contemplative practice", spine: false },
-      { label: "The Christian mystical tradition", spine: false }
-    ],
-    thinkers: "Dostoevsky, Jung on the numinous, C.S. Lewis, the mystics.",
-    projects: [],
-    reading: []
-  },
-  bridge: {
-    color: "#8a8f6a",
-    title: "Journal and Reflection",
-    lead: "The layer that bridges the ground and the contribution.",
-    intent: "Two distinct practices: raw daily journaling, and periodic structured reflection that carries unresolved questions forward and refines values and purpose over time.",
-    items: [
-      { label: "Daily journaling", spine: false },
-      { label: "Periodic structured reflection", spine: false }
-    ],
-    projects: [],
-    reading: []
-  }
+/* =========================================================
+   THE LIFE SYSTEM  —  contemplative intake + processing
+   Single file. Local persistence. Mobile-first.
+   ========================================================= */
+
+/* ---------- Mode definitions + filing logic ---------- */
+const MODES = {
+  journal: { word: "Journal", prompt: "What's alive in you right now? Don't edit, just write.", files: "reflection" },
+  faith:   { word: "Faith",   prompt: "A prayer, a practice, a question. Whatever this moment holds.", files: "profile" },
+  idea:    { word: "Idea",    prompt: "What caught your attention? One sentence is enough.", files: "pipeline" },
+  output:  { word: "Output",  prompt: "Something worth sharing. A thought, a link, a draft line.", files: "connection" }
 };
 
-const ADLER = "Method across all of it: Adler's three stages. Inspectional, then analytical, then syntopical.";
-
-/* ---------- Detail panel rendering ---------- */
-const detail = document.getElementById("detail");
-function renderDetail(key) {
-  const t = TIERS[key];
-  let html = "";
-  html += '<h2 style="color:' + t.color + '">' + t.title + "</h2>";
-  html += '<p class="lead">' + t.lead + "</p>";
-  html += "<p>" + t.intent + "</p>";
-
-  html += '<h3>What lives here</h3><div class="chips">';
-  t.items.forEach(function (it) {
-    let cls = "chip";
-    if (it.spine) cls += " spine";
-    if (it.gap) cls += " gap";
-    const note = it.note ? ' <span style="opacity:.7">(' + it.note + ")</span>" : "";
-    html += '<span class="' + cls + '">' + it.label + note + "</span>";
-  });
-  html += "</div>";
-
-  if (t.thinkers) {
-    html += '<h3>Companions</h3><p class="thinkers">' + t.thinkers + "</p>";
-  }
-
-  if (t.projects && t.projects.length) {
-    html += "<h3>Active projects</h3>";
-    t.projects.forEach(function (p) {
-      html += '<div class="project"><div class="t">' + p.t + '</div><div class="d">' + p.d + '</div><div class="meta">' + p.meta + "</div></div>";
-    });
-  }
-
-  if (t.reading && t.reading.length) {
-    html += '<h3>On the reading shelf</h3><div class="shelf">';
-    t.reading.forEach(function (r) {
-      html += '<div class="book"><b>' + r.b + "</b><span>" + r.a + "</span></div>";
-    });
-    html += "</div>";
-  }
-
-  if (key === "mid") {
-    html += '<h3>Working method</h3><p class="thinkers">' + ADLER + "</p>";
-  }
-
-  detail.innerHTML = html;
+/* ---------- Storage ---------- */
+const KEY = "lifeSystem.v2";
+function defaultState() {
+  return {
+    entries: [],     // {id, mode, text, ts, examined:false, posted:false, discarded:false}
+    likes: {},       // postId -> true
+    profile: {
+      values: [
+        { n: "Truth", d: "To follow what is real even when it is costly." },
+        { n: "Love", d: "Acting from love and contributing outward; the ground of everything." },
+        { n: "Depth", d: "Refusing the surface; sitting with what is difficult." },
+        { n: "Craft", d: "A distinctive voice, earned slowly, never imitated." }
+      ],
+      faith: { text: "Faith is the ground everything rests on: inhabited daily, not argued into place. I hold the Christian story as true and live toward it through contemplative practice, returning again to love as the first and last thing.", ts: Date.now() },
+      purpose: { text: "To become a genuinely informed, original thinker and writer, grounded in faith, able to synthesise across disciplines and contribute outward. Writing is the instrument, not the end.", ts: Date.now() },
+      passions: ["Philosophy", "Theology", "Psychology", "Literature", "History", "Economics", "Contemplative practice"]
+    }
+  };
 }
-
-/* band selection */
-const bands = document.querySelectorAll("svg.pyramid .band");
-function selectBand(key) {
-  bands.forEach(function (b) { b.classList.toggle("active", b.dataset.key === key); });
-  renderDetail(key);
-}
-bands.forEach(function (b) {
-  b.addEventListener("click", function () { selectBand(b.dataset.key); });
-});
-selectBand("base"); // start on the foundation
-
-/* ---------- Burst logger (local persistence) ---------- */
-const KEY = "lifeSystem.bursts.v1";
-const TAGCOLOR = { base: "#4f7a6b", mid: "#c08a3e", apex: "#7c5a8f", bridge: "#8a8f6a" };
-const TAGNAME = { base: "Faith", mid: "Disciplines", apex: "Creative", bridge: "Journal" };
-
 function load() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-  catch (e) { return []; }
+  try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.entries ? s : seedDemo(defaultState()); }
+  catch (e) { return seedDemo(defaultState()); }
 }
-function save(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
+function save() { localStorage.setItem(KEY, JSON.stringify(STATE)); }
 
-function startOfWeek(d) {
-  const x = new Date(d);
-  const day = (x.getDay() + 6) % 7; // Monday start
-  x.setHours(0, 0, 0, 0);
-  x.setDate(x.getDate() - day);
-  return x.getTime();
+/* Seed a little content on first run so the system feels alive */
+function seedDemo(s) {
+  const day = 86400000, now = Date.now();
+  s.entries = [
+    { id: now-2*day, mode:"journal", text:"Felt the pull of distraction all morning and named it instead of obeying it. Small win.", ts: now-2*day, examined:false },
+    { id: now-4*day, mode:"journal", text:"Conrad's Jim keeps circling the one jump he cannot undo. Shame as a closed loop.", ts: now-4*day, examined:false },
+    { id: now-1*day, mode:"idea", text:"The collective shadow in Orwell may be less about the Party than about what the crowd refuses to see in itself.", ts: now-1*day },
+    { id: now-3*day, mode:"idea", text:"Is conscience in Dostoevsky a faculty or a wound?", ts: now-3*day },
+    { id: now-6*60*60*1000, mode:"output", text:"A draft line: 'The state does not invent the shadow; it rents it from us, and we sign the lease daily.'", ts: now-6*60*60*1000, posted:false },
+    { id: now-5*day, mode:"faith", text:"Sat in silence ten minutes before reading. The page meant more for it.", ts: now-5*day }
+  ];
+  localStorage.setItem(KEY, JSON.stringify(s));
+  return s;
 }
-function isToday(ts) {
-  const a = new Date(ts), b = new Date();
-  return a.toDateString() === b.toDateString();
+let STATE = load();
+
+/* ---------- Seed: active vault concepts + feed ---------- */
+const CONCEPTS = [
+  { t: "The Collective Shadow", disc: "Psychology", upd: "2 days ago", body: "Jung's shadow scaled to the group: what a society refuses to own returns as projection and persecution. Spine of The Shadows of the State." },
+  { t: "Conscience as Wound", disc: "Literature", upd: "5 days ago", body: "Dostoevsky's characters do not reason their way to guilt; it arrives like an injury. Conscience as something suffered, not deduced." },
+  { t: "Capital and Time", disc: "Economics", upd: "1 week ago", body: "From Gary's Economics toward Piketty: r > g as a statement about who gets to wait. Patience as a function of wealth." },
+  { t: "The Numinous", disc: "Theology", upd: "2 weeks ago", body: "Otto and Jung on the encounter that overwhelms the categories. The ground tone beneath the disciplines." }
+];
+const FEED = [
+  { who: "Marilynne R.", src: "Substack", body: "There is no higher praise of a sentence than that it makes you stop and look up from the page.", serif:true, likes: 41 },
+  { who: "The Examined Life", src: "Forum", body: "Re-reading Lord Jim alongside Nostromo. Conrad keeps asking whether a man is his worst moment or his account of it.", serif:false, likes: 18 },
+  { who: "Iain M.", src: "Substack", body: "We attend to what we value, and we come to value what we attend to. The loop is the whole of a formed life.", serif:true, likes: 73 },
+  { who: "Vault Notes", src: "Forum", body: "A reading rhythm that survived the week: fifteen minutes of inspectional pass, then one sentence of my own before bed.", serif:false, likes: 9 }
+];
+
+/* mode -> nav section for filing */
+const SECTION_TAG = { journal:"Journal", faith:"Faith", idea:"Idea", output:"Output" };
+const MODE_DOT = { journal:"#8a8f6a", faith:"#4f7a6b", idea:"#C9A84C", output:"#a08bb0" };
+
+/* ---------- Helpers ---------- */
+function esc(s){ return s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function firstLine(t){ const l = t.trim().split("\n")[0]; return l.length > 90 ? l.slice(0,90)+"…" : l; }
+function ago(ts){
+  const d = Date.now()-ts, day = 86400000, hr = 3600000;
+  if (d < hr) return Math.max(1,Math.round(d/60000))+" min ago";
+  if (d < day) return Math.round(d/hr)+" hr ago";
+  const days = Math.round(d/day);
+  if (days === 1) return "yesterday";
+  if (days < 7) return days+" days ago";
+  return new Date(ts).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+}
+function daysAgoText(ts){
+  const days = Math.floor((Date.now()-ts)/86400000);
+  if (days <= 0) return "Earlier today";
+  if (days === 1) return "From yesterday";
+  return "From "+days+" days ago";
 }
 
-function fmt(ts) {
-  const d = new Date(ts);
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ", " +
-    d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+/* ---------- Navigation ---------- */
+function go(view){
+  document.querySelectorAll(".screen, #launch").forEach(s => s.classList.remove("active"));
+  document.getElementById(view).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === view));
+  document.getElementById("fab").style.display = view === "connection" ? "flex" : "none";
+  window.scrollTo(0,0);
+  renderAll();
 }
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => go(b.dataset.nav)));
 
-const logEl = document.getElementById("log");
-function render() {
-  const list = load();
-  document.getElementById("s-total").textContent = list.length;
-  const ws = startOfWeek(Date.now());
-  document.getElementById("s-week").textContent = list.filter(function (e) { return e.ts >= ws; }).length;
-  document.getElementById("s-today").textContent = list.filter(function (e) { return isToday(e.ts); }).length;
-
-  if (!list.length) {
-    logEl.innerHTML = '<div class="empty">No bursts yet. Capture one sentence above to begin.</div>';
-    return;
-  }
-  let html = "";
-  list.slice().reverse().forEach(function (e) {
-    html += '<div class="entry">' +
-      '<span class="tag" style="background:' + TAGCOLOR[e.tier] + '">' + TAGNAME[e.tier] + "</span>" +
-      '<div class="body"><div class="when">' + fmt(e.ts) + "</div>" +
-      '<div class="txt">' + escapeHtml(e.text) + "</div></div>" +
-      '<button class="del" data-id="' + e.ts + '" title="Remove">remove</button></div>';
-  });
-  logEl.innerHTML = html;
-  logEl.querySelectorAll(".del").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      const id = Number(btn.dataset.id);
-      save(load().filter(function (e) { return e.ts !== id; }));
-      render();
-    });
-  });
+/* ---------- Compose overlay ---------- */
+let composeMode = "journal";
+const composeEl = document.getElementById("compose");
+function openCompose(mode){
+  composeMode = mode;
+  document.getElementById("compose-mode").textContent = MODES[mode].word;
+  document.getElementById("compose-prompt").textContent = MODES[mode].prompt;
+  const ta = document.getElementById("compose-text");
+  ta.value = "";
+  composeEl.classList.add("open");
+  setTimeout(() => ta.focus(), 120);
 }
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, function (c) {
-    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-  });
-}
+function closeCompose(){ composeEl.classList.remove("open"); }
+document.getElementById("compose-close").addEventListener("click", closeCompose);
+document.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => openCompose(t.dataset.mode)));
 
-document.getElementById("b-add").addEventListener("click", function () {
-  const text = document.getElementById("b-text").value.trim();
-  if (!text) { document.getElementById("b-text").focus(); return; }
-  const tier = document.getElementById("b-tier").value;
-  const list = load();
-  list.push({ ts: Date.now(), tier: tier, text: text });
-  save(list);
-  document.getElementById("b-text").value = "";
-  render();
+document.getElementById("compose-send").addEventListener("click", () => {
+  const text = document.getElementById("compose-text").value.trim();
+  if (!text){ document.getElementById("compose-text").focus(); return; }
+  const m = MODES[composeMode];
+  STATE.entries.push({ id: Date.now(), mode: composeMode, text, ts: Date.now(), examined:false, posted:false });
+  save();
+  closeCompose();
+  dissolve("Filed to " + capitalize(m.files) + ".");
 });
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
 
-render();
+/* dissolve confirmation, then return to launch */
+function dissolve(msg){
+  const d = document.createElement("div");
+  d.className = "dissolve";
+  d.innerHTML = "<span>"+esc(msg)+"</span>";
+  document.body.appendChild(d);
+  setTimeout(() => { d.remove(); go("launch"); }, 1500);
+}
+
+/* ---------- Render: Launch date ---------- */
+function renderLaunch(){
+  document.getElementById("launch-date").textContent =
+    new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+}
+
+/* ---------- Render: Reflection ---------- */
+function renderReflection(){
+  const box = document.getElementById("reflect-banners");
+  const items = STATE.entries.filter(e => e.mode==="journal" && !e.examined).sort((a,b)=>b.ts-a.ts);
+  if (!items.length){ box.innerHTML = '<div class="empty">Nothing unexamined. The page is quiet.</div>'; }
+  else {
+    box.innerHTML = items.map(e => `
+      <div class="banner" data-id="${e.id}">
+        <div class="b-prompt">${daysAgoText(e.ts)}: "${esc(firstLine(e.text))}"</div>
+        <div class="b-line" style="font-size:0.84rem;color:var(--ink-soft);font-family:var(--sans);margin-top:6px;">Ready to sit with this?</div>
+        <div class="b-meta"><span class="pill">Journal</span><span class="stamp">${ago(e.ts)}</span></div>
+        <div class="b-actions">
+          <button class="act primary" data-act="expand" data-id="${e.id}">Expand</button>
+          <button class="act" data-act="file" data-id="${e.id}">File</button>
+        </div>
+      </div>`).join("");
+  }
+  box.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+    const id = Number(b.dataset.id);
+    if (b.dataset.act === "file"){ markExamined(id); }
+    else { expandEntry(id); }
+  }));
+  renderRhythm();
+  renderReflectPrompt();
+}
+function markExamined(id){ const e = STATE.entries.find(x=>x.id===id); if(e){ e.examined=true; save(); renderReflection(); } }
+function expandEntry(id){
+  const e = STATE.entries.find(x=>x.id===id); if(!e) return;
+  openCompose("journal");
+  const ta = document.getElementById("compose-text");
+  ta.value = e.text + "\n\n";
+  document.getElementById("compose-prompt").textContent = "Sit with this. Take it further.";
+  setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 140);
+}
+
+function renderRhythm(){
+  const wrap = document.getElementById("rhythm");
+  const days = 30, day = 86400000, today = new Date(); today.setHours(0,0,0,0);
+  let cells = "";
+  for (let i = days-1; i >= 0; i--){
+    const start = today.getTime() - i*day, end = start + day;
+    const dayEntries = STATE.entries.filter(e => e.ts >= start && e.ts < end);
+    let segs = "";
+    if (dayEntries.length){
+      const h = Math.min(100, dayEntries.length*40);
+      ["journal","faith","idea","output"].forEach(m => {
+        const c = dayEntries.filter(e=>e.mode===m).length;
+        if (c) segs += `<div class="seg" style="height:${(c/dayEntries.length)*h}%;background:${MODE_DOT[m]}"></div>`;
+      });
+    }
+    cells += `<div class="rcell"><div class="stack">${segs}</div></div>`;
+  }
+  wrap.innerHTML = `
+    <div class="rhythm-legend">
+      <span><i class="dot-key" style="background:${MODE_DOT.journal}"></i>Journal</span>
+      <span><i class="dot-key" style="background:${MODE_DOT.faith}"></i>Faith</span>
+      <span><i class="dot-key" style="background:${MODE_DOT.idea}"></i>Idea</span>
+      <span><i class="dot-key" style="background:${MODE_DOT.output}"></i>Output</span>
+    </div>
+    <div class="rhythm-grid">${cells}</div>`;
+}
+
+function renderReflectPrompt(){
+  const recent = STATE.entries.filter(e=>e.mode==="journal" && !e.examined).sort((a,b)=>b.ts-a.ts)[0];
+  const q = recent
+    ? generatePrompt(recent.text)
+    : "What has been quietly asking for your attention this week?";
+  document.getElementById("reflect-prompt").innerHTML = `
+    <p class="q">${esc(q)}</p>
+    <p class="src">${recent ? "Surfaced from a recent entry" : "A standing question"}</p>
+    <div class="b-actions" style="margin-top:14px;">
+      <button class="act primary" id="reflect-respond">Respond</button>
+    </div>`;
+  const btn = document.getElementById("reflect-respond");
+  if (btn) btn.addEventListener("click", () => openCompose("journal"));
+}
+/* lightweight local prompt generation from an entry's language */
+function generatePrompt(text){
+  const t = text.toLowerCase();
+  if (/shame|guilt|regret|undo/.test(t)) return "What would it mean to stop relitigating the thing you cannot undo, and live forward from it?";
+  if (/distract|attention|focus|scroll/.test(t)) return "What is the distraction protecting you from feeling?";
+  if (/faith|prayer|silence|god/.test(t)) return "Where did the ground feel closest this week, and what were you doing?";
+  if (/shadow|crowd|party|state/.test(t)) return "What do you refuse to see in yourself that you most readily name in others?";
+  return "You wrote: “" + firstLine(text) + "”  What is underneath that?";
+}
+
+/* ---------- Render: Pipeline ---------- */
+function renderPipeline(){
+  const inbox = document.getElementById("pipeline-inbox");
+  const ideas = STATE.entries.filter(e=>e.mode==="idea" && !e.discarded && !e.examined).sort((a,b)=>b.ts-a.ts);
+  if (!ideas.length){ inbox.innerHTML = '<div class="empty">Inbox clear. New ideas from Launch land here.</div>'; }
+  else {
+    inbox.innerHTML = ideas.map(e => `
+      <div class="card" data-id="${e.id}">
+        <p class="c-title" style="font-size:1rem;line-height:1.4;">${esc(e.text)}</p>
+        <div class="c-meta"><span class="stamp">${ago(e.ts)}</span></div>
+        <div class="b-actions">
+          <button class="act primary" data-act="expand" data-id="${e.id}">Expand</button>
+          <button class="act" data-act="connect" data-id="${e.id}">Connect</button>
+          <button class="act ghost" data-act="discard" data-id="${e.id}">Discard</button>
+        </div>
+      </div>`).join("");
+  }
+  inbox.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+    const id = Number(b.dataset.id), act = b.dataset.act;
+    if (act === "discard"){ const e=STATE.entries.find(x=>x.id===id); if(e){e.discarded=true; save(); renderPipeline();} }
+    else if (act === "connect"){ const e=STATE.entries.find(x=>x.id===id); if(e){e.examined=true; save(); renderPipeline();} }
+    else { const e=STATE.entries.find(x=>x.id===id); if(e){ openCompose("idea"); const ta=document.getElementById("compose-text"); ta.value=e.text+"\n\n"; document.getElementById("compose-prompt").textContent="Develop the idea. Where does it lead?"; setTimeout(()=>{ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length);},140);} }
+  }));
+
+  document.getElementById("pipeline-concepts").innerHTML = CONCEPTS.map(c => `
+    <div class="card">
+      <p class="c-title">${c.t}</p>
+      <p class="c-body">${c.body}</p>
+      <div class="c-meta"><span class="pill disc">${c.disc}</span><span class="stamp">Updated ${c.upd}</span></div>
+    </div>`).join("");
+
+  const ideaCount = STATE.entries.filter(e=>e.mode==="idea").length;
+  const theme = ideaCount >= 2 ? "the collective shadow" : "what you keep returning to";
+  document.getElementById("pipeline-prompt").innerHTML = `
+    <p class="q">You've been circling the idea of ${theme} across several entries. Is this a concept worth naming?</p>
+    <p class="src">Discipline signal from your inbox</p>
+    <div class="b-actions" style="margin-top:14px;">
+      <button class="act primary" id="pipe-start">Start a note</button>
+    </div>`;
+  const sb = document.getElementById("pipe-start");
+  if (sb) sb.addEventListener("click", () => openCompose("idea"));
+}
+
+/* ---------- Render: Connection ---------- */
+function renderConnection(){
+  const strip = document.getElementById("ready-strip");
+  const outs = STATE.entries.filter(e=>e.mode==="output" && !e.posted && !e.discarded).sort((a,b)=>b.ts-a.ts);
+  if (outs.length){
+    strip.innerHTML = `<div class="strip-head"><div class="section-head" style="margin:6px 0 12px;">Ready to share</div></div>` +
+      outs.map(e => `
+      <div class="banner" data-id="${e.id}">
+        <div class="b-line">${esc(e.text)}</div>
+        <div class="b-actions">
+          <button class="act primary" data-act="post" data-id="${e.id}">Post</button>
+          <button class="act" data-act="edit" data-id="${e.id}">Edit first</button>
+        </div>
+      </div>`).join("");
+  } else { strip.innerHTML = ""; }
+  strip.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+    const id = Number(b.dataset.id), e = STATE.entries.find(x=>x.id===id); if(!e) return;
+    if (b.dataset.act === "post"){ e.posted = true; save(); renderConnection(); }
+    else { openCompose("output"); const ta=document.getElementById("compose-text"); ta.value=e.text; setTimeout(()=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);},140); }
+  }));
+
+  const myPosts = STATE.entries.filter(e=>e.mode==="output" && e.posted).sort((a,b)=>b.ts-a.ts)
+    .map(e => ({ who:"Jay", src:"You", body:e.text, serif:true, likes:0, mine:true, id:e.id }));
+  const feed = myPosts.concat(FEED.map((f,i)=>({...f, id:"seed"+i})));
+  document.getElementById("feed").innerHTML = feed.map(p => {
+    const liked = STATE.likes[p.id];
+    return `
+    <div class="post">
+      <div class="post-head">
+        <div class="avatar">${esc(p.who[0])}</div>
+        <div><div class="post-who">${esc(p.who)}</div><div class="post-src">${esc(p.src)}${p.mine?" · just now":""}</div></div>
+      </div>
+      <div class="post-body ${p.serif?"serif":""}">${esc(p.body)}</div>
+      <div class="post-actions">
+        <button data-like="${p.id}" class="${liked?"liked":""}">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/></svg>
+          ${(p.likes||0)+(liked?1:0)}
+        </button>
+        <button><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg>Comment</button>
+        <button><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 12V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 12v3a3 3 0 0 1-3 3H3"/></svg>Repost</button>
+      </div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll("[data-like]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.like; STATE.likes[id] = !STATE.likes[id]; save(); renderConnection();
+  }));
+}
+document.getElementById("fab").addEventListener("click", () => openCompose("output"));
+
+/* ---------- Render: Profile ---------- */
+function renderProfile(){
+  const p = STATE.profile;
+
+  // faith banners from Launch
+  const fb = document.getElementById("profile-banners");
+  const faiths = STATE.entries.filter(e=>e.mode==="faith" && !e.examined).sort((a,b)=>b.ts-a.ts);
+  if (faiths.length){
+    fb.innerHTML = faiths.map(e => `
+      <div class="banner" data-id="${e.id}" style="border-left-color:${MODE_DOT.faith};">
+        <div class="b-prompt">${daysAgoText(e.ts)}: "${esc(firstLine(e.text))}"</div>
+        <div class="b-meta"><span class="pill" style="color:#7fae9b;border-color:rgba(127,174,155,0.4);">Faith</span><span class="stamp">${ago(e.ts)}</span></div>
+        <div class="b-actions">
+          <button class="act primary" data-act="weave" data-id="${e.id}">Carry into belief</button>
+          <button class="act" data-act="file" data-id="${e.id}">File</button>
+        </div>
+      </div>`).join("");
+    fb.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+      const id = Number(b.dataset.id), e = STATE.entries.find(x=>x.id===id); if(!e) return;
+      if (b.dataset.act === "file"){ e.examined = true; save(); renderProfile(); }
+      else {
+        document.querySelector('.panel[data-panel="faith"]').classList.add("open");
+        const ta = startFaithEdit();
+        ta.value = p.faith.text + "\n\n" + e.text;
+        ta.focus();
+        e.examined = true; save(); renderProfile();
+        setTimeout(()=>document.querySelector('.panel[data-panel="faith"]').scrollIntoView({behavior:"smooth"}),100);
+      }
+    }));
+  } else { fb.innerHTML = ""; }
+
+  // panels
+  const panels = document.getElementById("panels");
+  panels.innerHTML = `
+    ${panelShell("values","Values", p.values.map(v=>`
+      <div class="value-row"><span class="vn">${esc(v.n)}</span><span class="vd">${esc(v.d)}</span></div>`).join("")
+      + `<span class="mini-link" id="add-value">+ Add a value</span>`)}
+
+    ${panelShell("faith","Faith &amp; Belief", `
+      <div class="freeform" id="faith-text">${esc(p.faith.text)}</div>
+      <div class="stamp-line">Last revised ${new Date(p.faith.ts).toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</div>
+      <span class="mini-link" id="edit-faith">Revise</span>`)}
+
+    ${panelShell("purpose","Purpose", `
+      <div class="freeform" id="purpose-text">${esc(p.purpose.text)}</div>
+      <div class="stamp-line">Updated rarely, deliberately</div>
+      <span class="mini-link" id="edit-purpose">Revise</span>`)}
+
+    ${panelShell("passions","Passions", `
+      <div class="chips">${p.passions.map(x=>`<span class="chip ${x==="Philosophy"?"spine":""}">${esc(x)}</span>`).join("")}</div>
+      <span class="mini-link">Linked to disciplines in Pipeline</span>`)}
+  `;
+  panels.querySelectorAll(".panel-head").forEach(h => h.addEventListener("click", () => h.parentElement.classList.toggle("open")));
+
+  const ef = document.getElementById("edit-faith"); if(ef) ef.addEventListener("click",(e)=>{e.stopPropagation(); startFaithEdit();});
+  const ep = document.getElementById("edit-purpose"); if(ep) ep.addEventListener("click",(e)=>{e.stopPropagation(); startPurposeEdit();});
+  const av = document.getElementById("add-value"); if(av) av.addEventListener("click",(e)=>{e.stopPropagation(); addValue();});
+
+  // contributions
+  const posts = STATE.entries.filter(e=>e.mode==="output" && e.posted).sort((a,b)=>b.ts-a.ts);
+  const cont = document.getElementById("contributions");
+  if (!posts.length){ cont.innerHTML = '<div class="empty">No contributions yet. Share something from Connection.</div>'; }
+  else cont.innerHTML = posts.map(e=>`
+    <div class="contrib"><div class="ct">${esc(firstLine(e.text))}</div><div class="cm">Posted ${ago(e.ts)}</div></div>`).join("");
+}
+function panelShell(key,title,inner){
+  return `<div class="panel" data-panel="${key}">
+    <div class="panel-head"><span class="pt serif">${title}</span><span class="chev">&#9656;</span></div>
+    <div class="panel-body">${inner}</div></div>`;
+}
+function startFaithEdit(){
+  const panel = document.querySelector('.panel[data-panel="faith"]'); panel.classList.add("open");
+  const cur = STATE.profile.faith.text;
+  const body = panel.querySelector(".panel-body");
+  body.innerHTML = `<textarea class="freeform edit" id="faith-edit">${esc(cur)}</textarea>
+    <div class="b-actions" style="margin-top:10px;"><button class="act primary" id="faith-save">Save</button><button class="act" id="faith-cancel">Cancel</button></div>`;
+  document.getElementById("faith-save").addEventListener("click",()=>{ STATE.profile.faith={text:document.getElementById("faith-edit").value.trim(),ts:Date.now()}; save(); renderProfile(); document.querySelector('.panel[data-panel="faith"]').classList.add("open"); });
+  document.getElementById("faith-cancel").addEventListener("click",()=>{ renderProfile(); document.querySelector('.panel[data-panel="faith"]').classList.add("open"); });
+  return document.getElementById("faith-edit");
+}
+function startPurposeEdit(){
+  const panel = document.querySelector('.panel[data-panel="purpose"]'); panel.classList.add("open");
+  const body = panel.querySelector(".panel-body");
+  body.innerHTML = `<textarea class="freeform edit" id="purpose-edit">${esc(STATE.profile.purpose.text)}</textarea>
+    <div class="b-actions" style="margin-top:10px;"><button class="act primary" id="purpose-save">Save</button><button class="act" id="purpose-cancel">Cancel</button></div>`;
+  document.getElementById("purpose-save").addEventListener("click",()=>{ STATE.profile.purpose={text:document.getElementById("purpose-edit").value.trim(),ts:Date.now()}; save(); renderProfile(); document.querySelector('.panel[data-panel="purpose"]').classList.add("open"); });
+  document.getElementById("purpose-cancel").addEventListener("click",()=>{ renderProfile(); document.querySelector('.panel[data-panel="purpose"]').classList.add("open"); });
+}
+function addValue(){
+  const name = prompt("Name the value:"); if(!name) return;
+  const def = prompt("A short personal definition:") || "";
+  STATE.profile.values.push({n:name.trim(), d:def.trim()}); save(); renderProfile();
+  document.querySelector('.panel[data-panel="values"]').classList.add("open");
+}
+
+/* ---------- Master render ---------- */
+function renderAll(){
+  renderLaunch();
+  renderReflection();
+  renderPipeline();
+  renderConnection();
+  renderProfile();
+}
+renderAll();
+go("launch");
 </script>
 </body>
 </html>
